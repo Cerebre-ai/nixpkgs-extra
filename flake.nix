@@ -23,7 +23,11 @@
     in
     {
       overlays.default = final: prev: {
-        extra = self.packages.${prev.stdenv.hostPlatform.system};
+        extra = self.packages.${prev.stdenv.hostPlatform.system} // {
+          combineDotnetPackages = import ./pkgs/dotnet/combine-packages.nix {
+            inherit (prev) dotnetCorePackages;
+          };
+        };
       };
 
       packages = forAllSystems (

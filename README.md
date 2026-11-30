@@ -12,6 +12,19 @@ Hosts packages:
 - various dotnet 10 SDK patch versions
 - various dotnet 11 SDK patch versions
 
+## Combining dotnet SDKs and runtimes
+
+Use `extra.combineDotnetPackages` instead of `dotnetCorePackages.combinePackages` when tests run on several target frameworks.
+Otherwise the SDK only finds its own runtime.
+
+```nix
+dotnet = extra.combineDotnetPackages [
+  extra.dotnet-sdk_11
+  dotnetCorePackages.runtime_10_0
+  dotnetCorePackages.runtime_9_0
+];
+```
+
 ## How to add new dotnet version
 
 ### Automatically
