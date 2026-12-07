@@ -18,7 +18,7 @@ jobs:
             accept-flake-config = true
 
       - if: ${{ !github.event.pull_request.head.repo.fork }}
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18
         with:
           name: "cerebre"
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
