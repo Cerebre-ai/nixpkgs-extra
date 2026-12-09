@@ -11,6 +11,7 @@ Hosts packages:
 - dotnet 9 SDK, final release only (**out of support** since 2026-11-10, evaluating it prints a warning)
 - various dotnet 10 SDK patch versions
 - various dotnet 11 SDK patch versions
+- the runtime and aspnetcore shipped with each of those SDKs (`dotnet-runtime_10_0_16`, `dotnet-aspnetcore_10_0_16`, ...); `dotnet-runtime_10` / `dotnet-runtime_11` point at the latest
 
 ## Combining dotnet SDKs and runtimes
 
@@ -20,8 +21,8 @@ Otherwise the SDK only finds its own runtime.
 ```nix
 dotnet = extra.combineDotnetPackages [
   extra.dotnet-sdk_11
-  dotnetCorePackages.runtime_10_0
-  dotnetCorePackages.runtime_9_0
+  extra.dotnet-runtime_10
+  dotnetCorePackages.runtime_9_0 # no 9 SDK here anymore
 ];
 ```
 

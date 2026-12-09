@@ -11,25 +11,41 @@ let
   };
 
   warnIfEol =
-    version: sdk:
+    pname: version: drv:
     let
       major = lib.versions.major version;
     in
     if eol ? ${major} then
-      lib.warn "dotnet-sdk ${version}: .NET ${major} reached end of support on ${eol.${major}} and no longer receives security fixes. Please upgrade to a supported .NET version." sdk
+      lib.warn "${pname} ${version}: .NET ${major} reached end of support on ${eol.${major}} and no longer receives security fixes. Please upgrade to a supported .NET version." drv
     else
-      sdk;
-in
-(builtins.listToAttrs (
-  map (
+      drv;
+
+  toAttrName = prefix: version: "${prefix}_${builtins.replaceStrings [ "." ] [ "_" ] version}";
+
+  # Each SDK file also builds the runtime and aspnetcore it ships with (e.g. SDK 10.0.405 -> 10.0.16).
+  # Expose them too: an SDK sets runtimeconfig to the latest runtime patch it knows of
+  # (with TargetLatestRuntimePatch), which nixpkgs' runtimes may not have yet.
+  forFile =
     f:
     let
-      version = builtins.replaceStrings [ ".nix" ] [ "" ] f;
-      name = "dotnet-sdk_${builtins.replaceStrings [ "." ] [ "_" ] version}";
+      sdkVersion = lib.removeSuffix ".nix" f;
+      major = lib.versions.major sdkVersion;
+      set = dotnetCorePackages.buildDotnetSdk ./versions/${f};
+      runtimeVersion = set."release_${major}_0";
     in
-    {
-      inherit name;
-      value = warnIfEol version (dotnetCorePackages.buildDotnetSdk ./versions/${f}).sdk;
-    }
-  ) files
-))
+    [
+      {
+        name = toAttrName "dotnet-sdk" sdkVersion;
+        value = warnIfEol "dotnet-sdk" sdkVersion set.sdk;
+      }
+      {
+        name = toAttrName "dotnet-runtime" runtimeVersion;
+        value = warnIfEol "dotnet-runtime" runtimeVersion set."runtime_${major}_0";
+      }
+      {
+        name = toAttrName "dotnet-aspnetcore" runtimeVersion;
+        value = warnIfEol "dotnet-aspnetcore" runtimeVersion set."aspnetcore_${major}_0";
+      }
+    ];
+in
+builtins.listToAttrs (lib.concatMap forFile files)
